@@ -1,0 +1,18 @@
+{
+  "name": "stillflow-template",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "stillflow.engine": "latest"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

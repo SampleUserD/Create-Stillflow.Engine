@@ -1,0 +1,37 @@
+{
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Scaffold a Stillflow app: Vite + TypeScript + $ in three minutes",
+  "dependencies": {
+    "stillflow.engine": "^1.0.9"
+  },
+  "bin": {
+    "create-stillflow.engine": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "template"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {},
+  "keywords": [
+    "stillflow",
+    "stillflow.engine",
+    "create",
+    "scaffold",
+    "vite",
+    "frontend"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SampleUserD/Stillflow.Engine"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
