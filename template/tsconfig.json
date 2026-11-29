@@ -3,7 +3,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "preserve",
-    "jsxImportSource": "stillflow.engine",
+    "jsxImportSource": "@stillflow/engine",
     "target": "es2020",
     "lib": [
       "ES2020",

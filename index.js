@@ -45,6 +45,11 @@ if (!/^[a-z0-9._-]+$/.test(project_name)) {
 console.log(cyan(`> Creating project in ${target_dir}`));
 
 await mkdir(target_dir, { recursive: true });
+
+if (!existsSync(TEMPLATE_DIR)) {
+  console.error(`\n${red(`Template not found. Package seems to be broken`)}`)
+}
+
 await cp(TEMPLATE_DIR, target_dir, { recursive: true });
 
 const pkg_path = join(target_dir, 'package.json');

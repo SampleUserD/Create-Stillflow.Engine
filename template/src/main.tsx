@@ -1,35 +1,56 @@
-import { collections, runtime } from 'stillflow.engine'; // если путь такой, поправь
+import { collections, runtime } from '@stillflow/engine';
+import './style.css';
 
-const { $, $it } = runtime
+const { $, $it, $index } = runtime;
 
-// 1. Модель данных — одна на всё приложение.
-// FlushableCollection хранит дельту: addes, removes, updates, swaps, replaces, clears.
-const items = collections.Flushable.array<{ id: number; text: string }>([
-  { id: 1, text: 'Элемент 1' },
-  { id: 2, text: 'Элемент 2' },
-  { id: 3, text: 'Элемент 3' },
-]);
+const items = collections.Flushable.fenwick<{ id: number; text: string }>(16);
 
-// 2. План через $ — видит всё дерево целиком.
-// Компилятор превращает этот JSX в ISA-инструкции.
+items.attach([
+  { id: 1, text: 'Element 1' },
+  { id: 2, text: 'Element 2' },
+  { id: 3, text: 'Element 3' }
+])
+
+function add_item() {
+  items.add({ id: items.size + 1, text: `Element ${items.size + 1}` })
+  update()
+
+  document.getElementById('list-root')?.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
+
+function remove_item(_: MouseEvent, index: number) {
+  items.drop(index)
+  update()
+}
+
 const App = $(
-  <div>
-    <h1>Stillflow: синхронные дельты</h1>
-    <ul id="list-root">
-      <for select={items}>
-        <li>
-          <div class="list-root__id">{$it.id}</div>
-          <div class="list-root__text">{$it.text}</div>
-        </li>
-      </for>
-    </ul>
-    <button class="list-root__add" onclick={() => items.add({ id: items.size + 1, text: `Элемент ${items.size + 1}` })}>
-      Добавить элемент
-    </button>
+  <div class="layout">
+    <header class="header">
+      <h1>Stillflow Engine</h1>
+      <p>Synchronous delta-based updates — no VDOM diffing</p>
+    </header>
+
+    <div class="list-area">
+      <ul id="list-root" style="list-style: none;">
+        <for select={items}>
+          <li class="item">
+            <span class="item-index">{$it.id}</span>
+            <span class="item-text">{$it.text}</span>
+            <button class="item-remove" type={"button" as const} title="Remove" sf: click={[remove_item, $index] as const}>✕</button>
+          </li>
+        </for>
+      </ul>
+    </div>
+
+    <footer class="footer">
+      <span id="counter">{items.size} items</span>
+      <button onclick={add_item}>
+        Add Item
+      </button>
+    </footer>
   </div>
 );
 
-// 4. Монтирование — без контекста, просто узел.
 const root = document.getElementById('app')!;
 const update = App(root);
 
