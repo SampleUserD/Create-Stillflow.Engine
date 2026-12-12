@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { resolve, join, basename } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout, exit } from 'node:process';
@@ -32,13 +32,13 @@ if (!project_name) {
 
 const target_dir = resolve(process.cwd(), project_name);
 
-if (existsSync(target_dir)) {
+if (existsSync(target_dir) && readdirSync(target_dir).length > 0) {
   console.error(red(`[\u{274C}] Directory "${project_name}" does exist already`));
   exit(1);
 }
 
 if (!/^[a-z0-9._-]+$/.test(project_name)) {
-  console.error(red(`[\u{274C}] Name "${project_name}" is bad for npm-pacakge. Please, use characters [a-z], [0-9], "-", "_", "."`));
+  console.error(red(`[\u{274C}] Name "${project_name}" is bad for npm-package. Please, use characters [a-z], [0-9], "-", "_", "."`));
   exit(1);
 }
 
@@ -48,6 +48,7 @@ await mkdir(target_dir, { recursive: true });
 
 if (!existsSync(TEMPLATE_DIR)) {
   console.error(`\n${red(`Template not found. Package seems to be broken`)}`)
+  exit(1)
 }
 
 await cp(TEMPLATE_DIR, target_dir, { recursive: true });
@@ -55,13 +56,19 @@ await cp(TEMPLATE_DIR, target_dir, { recursive: true });
 const pkg_path = join(target_dir, 'package.json');
 const pkg = JSON.parse(await readFile(pkg_path, 'utf-8'));
 
+project_name = project_name === '.' ? basename(project_name) : project_name
+
 pkg.name = project_name;
 
 await writeFile(pkg_path, JSON.stringify(pkg, null, 2) + '\n', 'utf-8');
 
 console.log(cyan(`> Installing dependencies (please, be patient...)`));
 
-const result = spawnSync('npm', ['install'], { cwd: target_dir, stdio: 'inherit', shell: process.platform === 'win32' });
+const ua = process.env.npm_config_user_agent ?? String();
+const pm = ua.startsWith('pnpm') ? 'pnpm' : ua.startsWith('yarn') ? 'yarn' : ua.startsWith('bun') ? 'bun' : 'npm';
+const win = process.platform === 'win32';
+const result = spawnSync(pm, ['install'], { cwd: target_dir, stdio: 'inherit', shell: win });
+const installation = spawnSync(pm, [pm === 'npm' ? 'install' : 'add', '@stillflow/engine'], { cwd: target_dir, stdio: 'inherit', shell: win });
 
 if (result.status !== 0) {
   console.log(`\n${red(`[\u{274C}] Install failed!`)}`);
